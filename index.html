@@ -3,7 +3,8 @@
   江江 / JIANG-R98 个人主页
   单文件站点：样式、文案、双语和入场动画都在这里，无构建步骤。
   样式分区：1 变量 / 2 基础 / 3 顶栏 / 4 首屏与文案 / 5 入场状态 / 6 页脚 / 7 减少动态
-  改文案改 data-zh / data-en；改渐变改 --sweep-gradient；改节奏看 playIntro() 和 .hero-title 的 transition。
+  改文案改 data-zh / data-en；改渐变改 --sweep-gradient；
+  欢迎词居中和光晕在 .hero-title 与 html.intro，滑回目标位置靠 playIntro() 里的 FLIP。
 -->
 <html lang="zh-CN">
 <head>
@@ -14,13 +15,31 @@
   <meta name="theme-color" content="#0f1011" media="(prefers-color-scheme: dark)">
   <title>Jiang Jiang Jiang</title>
   <meta name="description" content="网站建设中，没有方向，没有想法，不用期待。">
+  <!-- 分享卡片：og:image 与 twitter:image 都指向根目录 og-image.png（1200x630）。 -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jiang Jiang Jiang">
+  <meta property="og:title" content="Jiang Jiang Jiang">
+  <meta property="og:description" content="网站建设中，没有方向，没有想法，不用期待。">
+  <meta property="og:url" content="https://starvoid.top/">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://starvoid.top/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ZHAOJIANG 标识">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jiang Jiang Jiang">
+  <meta name="twitter:description" content="网站建设中，没有方向，没有想法，不用期待。">
+  <meta name="twitter:image" content="https://starvoid.top/og-image.png">
   <link rel="canonical" href="https://starvoid.top/">
   <script>
     if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('intro');
     }
   </script>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121314'/%3E%3Ctext x='32' y='45' font-family='sans-serif' font-size='36' text-anchor='middle' fill='%23ffffff'%3E%E6%B1%9F%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="favicon.ico">
+  <!-- 图标取自头像图的黄色环：环宽 44/64，描边 3.6（原图比例 100/1300）。 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23012FA7'/%3E%3Crect x='11.8' y='23.31' width='40.4' height='17.38' rx='8.69' fill='none' stroke='%23FFCC00' stroke-width='3.6'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     /* =========================================================
        1. 设计变量
@@ -41,6 +60,16 @@
         var(--fg) 58%,
         var(--fg) 100%
       );
+      /* 欢迎词光晕：与跑马灯同色，两端淡出，只留一层薄光。 */
+      --glow-gradient: linear-gradient(
+        100deg,
+        rgba(122, 90, 255, 0) 0%,
+        rgba(122, 90, 255, 0.5) 32%,
+        rgba(0, 176, 255, 0.46) 44%,
+        rgba(0, 206, 158, 0.46) 54%,
+        rgba(255, 72, 158, 0.5) 66%,
+        rgba(255, 72, 158, 0) 100%
+      );
     }
 
     @media (prefers-color-scheme: dark) {
@@ -58,6 +87,15 @@
           rgba(255, 146, 206, 0.98) 54%,
           var(--fg) 58%,
           var(--fg) 100%
+        );
+        --glow-gradient: linear-gradient(
+          100deg,
+          rgba(174, 152, 255, 0) 0%,
+          rgba(174, 152, 255, 0.4) 32%,
+          rgba(104, 204, 255, 0.36) 44%,
+          rgba(80, 240, 196, 0.36) 54%,
+          rgba(255, 146, 206, 0.4) 66%,
+          rgba(255, 146, 206, 0) 100%
         );
       }
     }
@@ -147,6 +185,8 @@
     }
 
     .hero-title {
+      position: relative;
+      isolation: isolate;
       display: inline-block;
       min-height: 1.05em;
       margin: 0 0 0.7em;
@@ -155,6 +195,22 @@
       line-height: 1.05;
       /* 名字放大用较慢的过渡，和第二阶段文案错开。 */
       transition: font-size 950ms cubic-bezier(0.33, 0.75, 0.3, 1);
+    }
+
+    /* 欢迎词背后的光晕：只在入场时亮起，颜色沿用跑马灯，缓速漂移。 */
+    .hero-title::before {
+      content: "";
+      position: absolute;
+      inset: -0.5em -0.75em;
+      z-index: -1;
+      border-radius: 45%;
+      background-image: var(--glow-gradient);
+      background-size: 200% 100%;
+      background-repeat: no-repeat;
+      filter: blur(30px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 700ms ease;
     }
 
     .message {
@@ -222,11 +278,57 @@
     /* =========================================================
        5. 入场动画状态
        ---------------------------------------------------------
-       html.intro  入场进行中：文案隐藏，欢迎语只显示名字
-       html.intro.grow  第二阶段：欢迎语收起，名字放大，文案浮现
+       html.intro  入场进行中：文案隐藏，欢迎词居中，光晕亮起
+       html.intro.grow  第二阶段：退格欢迎语，名字放大，文案浮现，光晕淡出
+       html.intro.moving  回到文档流，由脚本把名字平滑收回目标处
        ========================================================= */
     html.intro .hero-title {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      z-index: 2;
+      width: max-content;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
       font-size: min(clamp(3rem, 9vw, 5.2em), 8.7vw, 4.3em);
+    }
+
+    html.intro .hero-title::before {
+      opacity: 0.36;
+      animation: glow-in 900ms ease-out backwards, glow-drift 4.2s ease-in-out infinite alternate;
+    }
+
+    /* 光晕只在欢迎词阶段存在，名字放大时淡出。 */
+    html.intro.grow .hero-title::before {
+      opacity: 0;
+      transition-duration: 900ms;
+    }
+
+    @keyframes glow-in {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 0.36;
+      }
+    }
+
+    @keyframes glow-drift {
+      from {
+        background-position: 12% 0;
+      }
+      to {
+        background-position: 88% 0;
+      }
+    }
+
+    /* 第二阶段：回到文档流，脚本再用 FLIP 把视觉位置平滑收回目标处。 */
+    html.intro.moving .hero-title {
+      position: static;
+      left: auto;
+      top: auto;
+      z-index: auto;
+      transform: none;
     }
 
     html.intro.grow .hero-title {
@@ -238,6 +340,13 @@
     html.intro .gh-row {
       opacity: 0;
       visibility: hidden;
+    }
+
+    /* 备案信息最后出现：入场时隐藏但保留布局，结束后再淡入。 */
+    html.intro footer {
+      opacity: 0;
+      visibility: hidden;
+      transition: none;
     }
 
     .greeting,
@@ -286,6 +395,8 @@
       margin-top: 3rem;
       color: var(--muted);
       font-size: clamp(8.5px, 2.5vw, 12px);
+      opacity: 1;
+      transition: opacity 600ms ease;
     }
 
     footer a {
@@ -312,7 +423,13 @@
        7. 减少动态效果
        ========================================================= */
     @media (prefers-reduced-motion: reduce) {
-      .gh-arrow {
+      .gh-arrow,
+      footer {
+        transition: none;
+      }
+
+      .hero-title::before {
+        animation: none;
         transition: none;
       }
     }
@@ -377,6 +494,8 @@
         zh: '网站建设中，没有方向，没有想法，不用期待。',
         en: 'Under construction. No direction, no ideas, no expectations.',
       };
+      // 名字滑回目标位置后，文案再稍晚一点浮现。
+      const REVEAL_LEAD = 200;
 
       // ---------- 运行状态 ----------
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -519,38 +638,48 @@
             unit.removeAttribute('style');
           });
 
-          const greetingWidth = greeting.getBoundingClientRect().width;
-          const periodWidth = period.getBoundingClientRect().width;
-          greeting.style.display = 'inline-block';
-          greeting.style.overflow = 'hidden';
-          greeting.style.whiteSpace = 'nowrap';
-          period.style.display = 'inline-block';
-          period.style.overflow = 'hidden';
-          period.style.whiteSpace = 'nowrap';
-
-          const collapse = [
-            greeting.animate(
+          // 退格：从末尾逐字淡出再收拢宽度，名字随之滑向目标位置。
+          const erase = [
+            ...period.querySelectorAll('.ch'),
+            ...[...greeting.querySelectorAll('.ch')].reverse(),
+          ];
+          const collapse = erase.map((char, index) => {
+            const width = char.getBoundingClientRect().width;
+            char.style.overflow = 'hidden';
+            return char.animate(
               [
-                { width: greetingWidth + 'px', opacity: 1, filter: 'blur(0)' },
+                { width: width + 'px', opacity: 1, filter: 'blur(0)' },
                 { width: '0px', opacity: 0, filter: 'blur(3px)' },
               ],
-              { duration: 520, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }
-            ),
-            period.animate(
-              [
-                { width: periodWidth + 'px', opacity: 1 },
-                { width: '0px', opacity: 0 },
-              ],
-              { duration: 360, delay: 120, easing: 'cubic-bezier(0.5, 0, 0.2, 1)', fill: 'both' }
-            ),
-          ];
+              {
+                duration: 200,
+                delay: index * 50,
+                easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                fill: 'both',
+              }
+            );
+          });
 
-          // 欢迎语收起、名字放大的同时，文案浮现、渐变扫过文字。
+          // 先回到文档流量出目标位置，再用 FLIP 把居中的欢迎词收回原处；
+          // 名字放大的同时，欢迎语收起、文案浮现、渐变扫过文字。
+          const from = heroName.getBoundingClientRect();
+          document.documentElement.classList.add('moving');
+          void heroName.offsetWidth;
+          const to = heroName.getBoundingClientRect();
           document.documentElement.classList.add('grow');
-          const textSweep = playTextSweep();
-          introAnims.push(...collapse, ...textSweep);
 
-          await Promise.all([settle(collapse), revealCopy(), settle(textSweep)]);
+          const move = heroName.animate(
+            [
+              { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` },
+              { transform: 'translate(0, 0)' },
+            ],
+            { duration: 950, easing: 'cubic-bezier(0.33, 0.75, 0.3, 1)', fill: 'both' }
+          );
+
+          const textSweep = playTextSweep();
+          introAnims.push(...collapse, move, ...textSweep);
+
+          await Promise.all([settle(collapse), settle([move]), revealCopy(), settle(textSweep)]);
           if (run !== introRun) return;
         } catch (error) {
           // Interrupted by a replay or an early language switch.
@@ -564,8 +693,8 @@
           .getPropertyValue('--sweep-gradient')
           .trim();
         const units = [
-          ...lineTexts.map((node, index) => [node, 155 + index * 120]),
-          [ghLabel, 635],
+          ...lineTexts.map((node, index) => [node, REVEAL_LEAD + 155 + index * 120]),
+          [ghLabel, REVEAL_LEAD + 635],
         ];
 
         return units.map(([node, delay]) => {
@@ -601,7 +730,7 @@
             ],
             {
               duration: 760,
-              delay: 55 + index * 120,
+              delay: REVEAL_LEAD + 55 + index * 120,
               easing: 'cubic-bezier(0.3, 0.6, 0.3, 1)',
               fill: 'both',
             }
@@ -635,7 +764,7 @@
 
         // 直接落到最终状态，避免放大过渡倒放。
         heroName.style.transition = 'none';
-        document.documentElement.classList.remove('intro', 'grow');
+        document.documentElement.classList.remove('intro', 'grow', 'moving');
         void heroName.offsetWidth;
         heroName.style.transition = '';
 
@@ -719,6 +848,7 @@
         endIntro();
         introDone = false;
         heroName.style.transition = 'none';
+        document.documentElement.classList.remove('moving');
         document.documentElement.classList.add('intro');
         void heroName.offsetWidth;
         heroName.style.transition = '';

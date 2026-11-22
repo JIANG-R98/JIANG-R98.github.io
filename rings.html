@@ -1,0 +1,75 @@
+<!doctype html>
+<!--
+  两条环形高架交错的俯视示意图。纯静态、无脚本、无图片。
+
+  几何：外径 620、路面宽 40、圆心距 919；两环交点约在
+  (641, 888) 与 (939, 112)。画布 1600x1000，靠 preserveAspectRatio="slice" 铺满视口，
+  四条边上都会被切到，所以任何视口都看不到完整圆形。
+
+  叠放顺序：左下环 → 与底色同宽的描边（把左下环在交叉处擦断）→ 右上环 → 桥下的虚线。
+  最后的虚线是制图里的“隐藏轮廓线”：被压住那一截用虚线继续画在桥面上，
+  表示路面在下面连着，而不是断头。
+
+  改构图：只改上面的 A / B 两个圆心（或 R / BAND），虚线区间由 hidden_spans() 重算。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f0f0f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141516" media="(prefers-color-scheme: dark)">
+<title>Jiang Jiang Jiang</title>
+<style>
+  :root {
+    --bg: #f0f0f1;
+    --road: #f9f9fa;
+    --edge: #a9a9ae;
+    --lane: #d2d2d6;
+    --dash: #c2c2c6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141516;
+      --road: #1c1d1f;
+      --edge: #55585e;
+      --lane: #3e4247;
+      --dash: #494d52;
+    }
+  }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); }
+  svg { display: block; width: 100%; height: 100%; }
+  circle, path { fill: none; vector-effect: non-scaling-stroke; }
+  .under { stroke: var(--edge); stroke-width: 0.9; stroke-dasharray: 7 6; opacity: 0.45; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img"
+     aria-label="两条环形高架交错的俯视示意图">
+  <title>两条交错环形高架</title>
+  <g>
+    <circle cx="361" cy="335" r="600" stroke="var(--road)" stroke-width="40"/>
+    <circle cx="361" cy="335" r="620" stroke="var(--edge)" stroke-width="1.15"/>
+    <circle cx="361" cy="335" r="580" stroke="var(--edge)" stroke-width="1.15"/>
+    <circle cx="361" cy="335" r="590" stroke="var(--lane)" stroke-width="0.9"/>
+    <circle cx="361" cy="335" r="600" stroke="var(--dash)" stroke-width="0.85" stroke-dasharray="18 15"/>
+    <circle cx="361" cy="335" r="610" stroke="var(--lane)" stroke-width="0.9"/>
+  </g>
+  <circle cx="1219" cy="665" r="600" stroke="var(--bg)" stroke-width="50"/>
+  <g>
+    <circle cx="1219" cy="665" r="600" stroke="var(--road)" stroke-width="40"/>
+    <circle cx="1219" cy="665" r="620" stroke="var(--edge)" stroke-width="1.15"/>
+    <circle cx="1219" cy="665" r="580" stroke="var(--edge)" stroke-width="1.15"/>
+    <circle cx="1219" cy="665" r="590" stroke="var(--lane)" stroke-width="0.9"/>
+    <circle cx="1219" cy="665" r="600" stroke="var(--dash)" stroke-width="0.85" stroke-dasharray="18 15"/>
+    <circle cx="1219" cy="665" r="610" stroke="var(--lane)" stroke-width="0.9"/>
+  </g>
+  <g class="under">
+    <path d="M680.3 866.4A620 620 0 0 1 635.7 890.8"/>
+    <path d="M937.9 107.8A620 620 0 0 1 954.2 154.8"/>
+    <path d="M666.6 827.9A580 580 0 0 1 622.5 852.7"/>
+    <path d="M902.5 127.1A580 580 0 0 1 918.5 175.1"/>
+  </g>
+</svg>
+</body>
+</html>
