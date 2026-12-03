@@ -2,7 +2,7 @@
 
 线上地址：<https://starvoid.top/>
 
-静态站点，无构建步骤、无依赖。首页 `index.html` 单文件：入场时欢迎词居中、背后有一层跑马灯同色的淡光晕；波浪结束后欢迎语逐字退格，名字滑回目标位置并放大，只保留「江江」，下面四行文案和一个 GitHub 入口，页脚一行备案信息。中文 / 英文可切换，明暗跟随系统，支持「减少动态效果」。
+静态站点，无构建步骤、无依赖。首页 `index.html` 单文件：入场时欢迎词居中、背后有一层跑马灯同色的淡光晕；波浪结束后欢迎语逐字退格，名字滑回目标位置并放大，只保留「江江」，下面四行文案和一个 GitHub 入口，页脚一行备案信息。背景是一层缓慢漂移的墨色点阵。中文 / 英文可切换，配色可选跟随系统 / 浅色 / 暗色，支持「减少动态效果」。
 
 ## 文件
 
@@ -32,10 +32,10 @@ python3 -m http.server 8000
 
 `index.html` 按顺序分四块：
 
-1. `<head>`：meta、favicon，以及决定是否播放入场的 3 行内联脚本（`prefers-reduced-motion` 时不加 `intro` 类）。
-2. `<style>`：七个分区——① 设计变量 ② 页面基础 ③ 顶栏控制 ④ 首屏与文案 ⑤ 入场状态 ⑥ 页脚 ⑦ 减少动态。
-3. `<body>`：顶栏（重播 / 语言）、首屏与文案、页脚备案。
-4. `<script>`：一个 IIFE，内部顺序为——元素引用、文案与元信息、运行状态、小工具、文案更新、入场动画、语言切换与重播、启动。
+1. `<head>`：meta、favicon，以及一段在首屏绘制前执行的内联脚本——先恢复 `site-theme`（避免主题闪断），再根据 `prefers-reduced-motion` 决定是否加 `intro` 类。
+2. `<style>`：八个分区——① 设计变量 ② 页面基础 ③ 背景点阵 ④ 顶栏控制 ⑤ 首屏与文案 ⑥ 入场状态 ⑦ 页脚 ⑧ 减少动态。
+3. `<body>`：顶栏（重播 / 主题 / 语言）、首屏与文案、页脚备案。
+4. `<script>`：一个 IIFE，内部顺序为——元素引用、文案与元信息、运行状态、小工具、主题切换、文案更新、入场动画、语言切换与重播、启动。
 
 入场靠三个类驱动：
 
@@ -63,14 +63,23 @@ python3 -m http.server 8000
 
 - **文案**：所有双语文本都带 `data-zh` / `data-en`，属性值和元素初始文本要一起改。页脚的 GitHub 标签是固定文本，不参与切换。
 - **名字**：改 `.name` 的 `data-zh` / `data-en` 和初始文本即可，样式不依赖字数。
-- **渐变**：改 `:root` 和暗色媒体查询里的 `--sweep-gradient`。渐变只裁剪到文字上，背景始终是纯色。
+- **渐变**：改 `:root`、`@media (prefers-color-scheme: dark)` 里的 `:root:not([data-theme="light"])`、以及 `:root[data-theme="dark"]` 三处 `--sweep-gradient`（暗色两处内容相同）。渐变只裁剪到文字上，背景始终是纯色。
 - **欢迎词光晕**：颜色在 `--glow-gradient`，亮度在 `html.intro .hero-title::before` 的 `opacity`；淡入看 `glow-in`，横向漂移看 `glow-drift`。光晕是 `.hero-title::before`，靠 `isolation: isolate` 留在文字后面。
 - **居中与滑回**：`html.intro .hero-title` 负责固定居中（`width: max-content` + `nowrap` 防止窄屏折行）；`html.intro.moving` 只把元素放回文档流，实际位移是 `playIntro()` 里读取前后两个 `getBoundingClientRect()` 算出的 FLIP，改目标位置不需要手调坐标。
 - **欢迎语退格**：`playIntro()` 里的 `erase` 按「句号 → 欢迎语从后往前」逐字收宽度，改单字 200ms / 间隔 50ms 即可调整节奏。
 - **文字裁切**：`.ch`、`.name`、`.line [data-zh]`、`.gh-label` 上的 `padding-block: 0.18em` 与 `margin-block: -0.18em` 必须成对保留，前者给渐变留绘制余量，后者抵消位移。
 - **页脚**：两条备案必须在同一行。移动端靠 `clamp(8.5px, 2.5vw, 12px)` 收字号，`footer a` 上的 `white-space: nowrap` 不要去掉。入场时由 `html.intro footer` 隐藏（保留布局高度），入场结束后整段淡入 600ms。
 - **默认语言**：脚本读 `localStorage.site-lang`，没有记录时用中文；切换后写入 `zh` / `en`。
-- **无 JS / 弱动态**：没有 JS 时不会加 `intro` 类，页面直接显示最终内容；系统开启「减少动态效果」时同样跳过动画。
+- **默认主题**：没有 `site-theme` 记录时为 `auto`。要改初始值，同时改 `<head>` 脚本和 `let theme = 'auto'`，并同步菜单里的 `aria-selected`。
+- **无 JS / 弱动态**：没有 JS 时不会加 `intro` 类，页面直接显示最终内容；也不写 `data-theme`，配色退回 CSS 媒体查询跟随系统。系统开启「减少动态效果」时跳过入场动画，并停掉背景点阵的漂移。
+
+## 主题与背景
+
+- 三档主题：`auto`（默认，不写 `data-theme`，跟随系统）、`light`、`dark`；选择存在 `localStorage.site-theme`。`<head>` 里的脚本在首屏绘制前恢复，避免主题闪断。
+- `--bg` / `--fg` / `--muted` / `--dust` / `--line` 用 `@property` 注册成 `<color>`，切换时走 `:root` 上的 320ms 过渡；同时更新 `<meta name="theme-color">`（`#ffffff` / `#0f1011`）和 `color-scheme`。
+- 暗色样式有两处：`@media (prefers-color-scheme: dark)` 下的 `:root:not([data-theme="light"])` 负责跟随系统，`:root[data-theme="dark"]` 负责手动暗色。新增或修改颜色时两处要同步，渐变、光晕、点阵、细边都在里面。
+- 菜单是 `role="listbox"`，`aria-expanded` / `aria-selected` 跟着状态走；支持 ↑/↓、Home/End、Esc，点击外部或焦点移出会关闭。`auto` 会监听 `prefers-color-scheme` 变化并重绘。
+- 背景点阵是 `body::before`：`radial-gradient` 画 0.8px 圆点、30px 平铺、整体透明度 0.14，110s 在 -72px/-48px 范围内往返漂移；`inset: -120px` 留出漂移余量。减少动态效果时保留点阵但停止动画。
 
 ## 图标与分享图
 
