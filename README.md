@@ -10,8 +10,8 @@
 .
 ├── index.html            # 全部结构、样式、文案与动画
 ├── rings.html            # 独立页面：两条环形高架交错，纯 SVG、无脚本
-├── favicon.ico           # 16/32/48 三尺寸图标，给不支持 SVG 图标的浏览器兜底
-├── apple-touch-icon.png  # iOS 主屏图标 180x180（满幅，圆角由系统遮罩）
+├── favicon.ico           # 16/32/48 三尺寸图标，取自桌面头像 zhaojiang-avatar.png
+├── apple-touch-icon.png  # iOS 主屏图标 180x180（满幅头像，圆角由系统遮罩）
 ├── og-image.png          # 社交分享卡片图 1200x630
 ├── beian.png             # 页脚公安备案图标
 ├── robots.txt
@@ -83,13 +83,11 @@ python3 -m http.server 8000
 
 ## 图标与分享图
 
-都取自头像图 `zhaojiang-photograph-watermark-2.jpeg`（5000x5000）：蓝底 `#012FA7`、白字 `#FFFFFF`、黄环 `#FFCC00`。
+- **favicon.ico**：16/32/48 三尺寸，把桌面头像 `~/Desktop/zhaojiang-avatar.png`（5000x5000，蓝底 `#002FA7` + 白色 JIANG 字标）整张按方形缩放；`index.html` 不再有内联 SVG 图标。
+- **apple-touch-icon.png**：180x180，同一张头像满幅缩放，不做圆角，iOS 自己套遮罩。
+- **og-image.png**：1200x630，取旧头像 `zhaojiang-photograph-watermark-2.jpeg`（蓝底 `#012FA7`、白字、黄环）的完整三行构图（ZHAO / JIANG / 白条），源图裁 `(0,1088,5000,4272)` 后缩到 630 高，再贴到 1200 宽的纯色蓝底中央——底色一致，看不出拼接。
 
-- **favicon**：`index.html` 里内联的 SVG 画的是标识中的黄色环——`viewBox` 64，蓝底圆角块 `rx=14`，环中心线 40.4x17.38、`rx=8.69`、描边 3.6（原图环 bbox 3000,1469,4300,2089，描边 100，比例 7.7%）。同几何的 `favicon.ico`（16/32/48）留给不支持 SVG 图标的浏览器。
-- **apple-touch-icon.png**：180x180 满幅蓝底 + 黄环，不做圆角，iOS 自己套遮罩。
-- **og-image.png**：1200x630，取完整三行构图（ZHAO / JIANG / 白条），源图裁 `(0,1088,5000,4272)` 后缩到 630 高，再贴到 1200 宽的纯色蓝底中央——底色一致，看不出拼接。
-
-换图或改尺寸时，三个文件与 `index.html` 一起重算 `sha256`。分享卡片只在认 Open Graph 的平台生效（Telegram、Slack、Discord、X、飞书等），微信内置预览不读 `og:image`。
+换图或改尺寸时，涉及文件与 `index.html` 一起重算 `sha256`。分享卡片只在认 Open Graph 的平台生效（Telegram、Slack、Discord、X、飞书等），微信内置预览不读 `og:image`。
 
 ## rings.html
 
